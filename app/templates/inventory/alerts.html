@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Low Stock Alerts - SmartStock ERP{% endblock %}
+{% block page_title %}Low Stock & Reorder Center{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-danger border-4">
+            <h5 class="fw-bold mb-1 text-danger"><i class="bi bi-exclamation-octagon me-1"></i> Stock Deficit Requisition</h5>
+            <p class="text-muted small mb-0">Items below minimum operating levels. Use this list to issue purchase orders or notify suppliers.</p>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0 bg-white p-3">
+            <h6 class="fw-bold mb-2 small">Dispatch Requisition Email</h6>
+            <form action="{{ url_for('inventory.send_alert_email') }}" method="POST" class="d-flex gap-2">
+                <input type="email" name="recipient_email" class="form-control form-control-sm" placeholder="procurement@company.com" required>
+                <button type="submit" class="btn btn-danger btn-sm text-nowrap"><i class="bi bi-send me-1"></i> Send Alert</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 bg-white">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>SKU</th>
+                        <th>Product Name</th>
+                        <th>Warehouse</th>
+                        <th>Available Stock</th>
+                        <th>Min Threshold</th>
+                        <th>Suggested Reorder</th>
+                        <th class="text-end">Quick Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock, product, warehouse in low_stocks %}
+                    <tr>
+                        <td><span class="badge bg-secondary font-monospace">{{ product.sku }}</span></td>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ warehouse.name }}</td>
+                        <td><h6 class="mb-0 text-danger fw-bold">{{ "%.2f"|format(stock.quantity) }} {{ product.unit }}</h6></td>
+                        <td>{{ product.min_stock_level }} {{ product.unit }}</td>
+                        <td><span class="badge bg-primary fs-6">+{{ product.reorder_quantity }} {{ product.unit }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('purchases.add_purchase') }}" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-cart-plus me-1"></i> Create PO
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="bi bi-check-circle text-success fs-2 d-block mb-2"></i>
+                            All inventory levels are healthy! No items need reordering.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

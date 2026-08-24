@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}New Purchase Order - SmartStock ERP{% endblock %}
+{% block page_title %}Create Purchase Order{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 bg-white p-4">
+    <form method="POST">
+        <div class="mb-4" style="max-width: 400px;">
+            <label class="form-label fw-semibold">Select Supplier</label>
+            <select name="supplier_id" class="form-select" required>
+                <option value="">-- Choose Supplier --</option>
+                {% for s in suppliers %}
+                <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Purchase Items</h5>
+        
+        <table class="table align-middle" id="items_table">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th width="150">Quantity</th>
+                    <th width="200">Unit Cost (₹)</th>
+                    <th width="80"></th>
+                </tr>
+            </thead>
+            <tbody id="items_body">
+                <tr>
+                    <td>
+                        <select name="product_id[]" class="form-select" required>
+                            <option value="">-- Select Product --</option>
+                            {% for p in products %}
+                            <option value="{{ p.id }}">{{ p.name }} (SKU: {{ p.sku }})</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><input type="number" step="0.01" name="quantity[]" class="form-control" placeholder="Qty" required></td>
+                    <td><input type="number" step="0.01" name="unit_cost[]" class="form-control" placeholder="Cost" required></td>
+                    <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="addRow()">
+            <i class="bi bi-plus-circle me-1"></i> Add Another Item
+        </button>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">Save & Receive Stock</button>
+            <a href="{{ url_for('purchases.list_purchases') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function addRow() {
+    const tbody = document.getElementById('items_body');
+    const firstRow = tbody.firstElementChild;
+    const newRow = firstRow.cloneNode(true);
+    newRow.querySelectorAll('input').forEach(i => i.value = '');
+    tbody.appendChild(newRow);
+}
+
+function removeRow(btn) {
+    const tbody = document.getElementById('items_body');
+    if(tbody.children.length > 1) {
+        btn.closest('tr').remove();
+    } else {
+        alert('At least one item is required.');
+    }
+}
+</script>
+{% endblock %}

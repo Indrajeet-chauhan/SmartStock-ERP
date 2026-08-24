@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - SmartStock ERP{% endblock %}
+{% block page_title %}Reports & Analytics Center{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-primary border-4">
+            <span class="text-muted small fw-semibold">TOTAL STOCK VALUATION</span>
+            <h3 class="fw-bold my-1 text-dark">₹{{ "%.2f"|format(data.valuation) }}</h3>
+            <span class="text-muted small">Asset worth at purchase cost</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-success border-4">
+            <span class="text-muted small fw-semibold">LIFETIME SALES REVENUE</span>
+            <h3 class="fw-bold my-1 text-dark">₹{{ "%.2f"|format(data.total_sales) }}</h3>
+            <span class="text-success small"><i class="bi bi-graph-up"></i> Billed grand total</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-warning border-4">
+            <span class="text-muted small fw-semibold">TOTAL GST COLLECTED</span>
+            <h3 class="fw-bold my-1 text-dark">₹{{ "%.2f"|format(data.total_gst) }}</h3>
+            <span class="text-muted small">Tax liability recorded</span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-info border-4">
+            <span class="text-muted small fw-semibold">TOTAL QUANTITY IN STOCK</span>
+            <h3 class="fw-bold my-1 text-dark">{{ "%.2f"|format(data.items_count) }}</h3>
+            <span class="text-muted small">Total physical units</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-success text-white rounded p-3 me-3">
+                    <i class="bi bi-file-earmark-excel fs-3"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Sales & GST Tax Report</h5>
+                    <p class="text-muted small mb-0">Export invoice-by-invoice breakdown with tax amounts to Excel.</p>
+                </div>
+            </div>
+            <a href="{{ url_for('reports.export_sales') }}" class="btn btn-outline-success w-100 fw-semibold">
+                <i class="bi bi-download me-1"></i> Download Sales Report (.xlsx)
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-primary text-white rounded p-3 me-3">
+                    <i class="bi bi-boxes fs-3"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Inventory Valuation Ledger</h5>
+                    <p class="text-muted small mb-0">Export current inventory levels, purchase/retail values, and total assets.</p>
+                </div>
+            </div>
+            <a href="{{ url_for('reports.export_stock') }}" class="btn btn-outline-primary w-100 fw-semibold">
+                <i class="bi bi-download me-1"></i> Download Stock Report (.xlsx)
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 p-3 bg-white shadow-sm rounded border d-flex justify-content-between align-items-center">
+    <div>
+        <strong class="d-block mb-1">System Database Maintenance</strong>
+        <p class="text-muted small mb-0">Create an instant offline snapshot of all inventory, sales, and accounts.</p>
+    </div>
+    <a href="{{ url_for('reports.trigger_backup') }}" class="btn btn-dark fw-semibold">
+        <i class="bi bi-shield-lock me-1"></i> Create System Backup Now
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - SmartStock ERP{% endblock %}
+{% block page_title %}Staff & System Users{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add User Form -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Add New User</h5>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.full_name.label(class="form-label fw-semibold") }}
+                    {{ form.full_name(class="form-control", placeholder="e.g. Rahul Sharma") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.username.label(class="form-label fw-semibold") }}
+                    {{ form.username(class="form-control", placeholder="e.g. rahul_pos") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label fw-semibold") }}
+                    {{ form.email(class="form-control", placeholder="e.g. rahul@store.com") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label fw-semibold") }}
+                    {{ form.password(class="form-control", placeholder="Minimum 6 characters") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.role.label(class="form-label fw-semibold") }}
+                    {{ form.role(class="form-select") }}
+                </div>
+
+                <div class="mb-4 form-check">
+                    {{ form.is_active(class="form-check-input") }}
+                    {{ form.is_active.label(class="form-check-label fw-semibold") }}
+                </div>
+
+                {{ form.submit(class="btn btn-primary w-100 py-2 fw-semibold") }}
+            </form>
+        </div>
+    </div>
+
+    <!-- User List -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-dark text-white fw-semibold">Existing Users</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name / Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>
+                                    <strong>{{ u.full_name }}</strong><br>
+                                    <small class="text-muted">@{{ u.username }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if u.roles and u.roles[0].name == 'Admin' %}bg-danger{% elif u.roles and u.roles[0].name == 'Manager' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                        {{ u.roles[0].name if u.roles else 'Staff' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Disabled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ u.last_login.strftime('%d-%b %H:%M') if u.last_login else 'Never' }}
+                                    </small>
+                                </td>
+                                <td class="text-end">
+                                    {% if u.id != current_user.id %}
+                                    <a href="{{ url_for('auth.toggle_user_status', id=u.id) }}" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                        {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted small">Current Session</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

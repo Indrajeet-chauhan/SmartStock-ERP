@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Khata - SmartStock ERP{% endblock %}
+{% block page_title %}Customer Ledger & Credit Directory{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add Customer -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Add New Customer</h5>
+            <form action="{{ url_for('customers.add_customer') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Customer Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Full name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" placeholder="Primary phone number" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Credit Limit (₹)</label>
+                    <input type="number" step="0.01" name="credit_limit" class="form-control" placeholder="e.g. 50000" value="0">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Address (Optional)</label>
+                    <textarea name="address" class="form-control" rows="2" placeholder="Street, City"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Save Customer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Directory -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-dark text-white fw-semibold">Customer Accounts & Due Balances</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Credit Limit</th>
+                                <th>Due Balance (Udhar)</th>
+                                <th class="text-end">Ledger</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in customers %}
+                            <tr>
+                                <td><strong>{{ c.name }}</strong></td>
+                                <td>{{ c.phone }}</td>
+                                <td>₹{{ "%.2f"|format(c.credit_limit) }}</td>
+                                <td>
+                                    {% if c.current_balance > 0 %}
+                                    <span class="badge bg-danger fs-6">₹{{ "%.2f"|format(c.current_balance) }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">₹0.00</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('customers.ledger', id=c.id) }}" class="btn btn-sm btn-outline-dark">
+                                        <i class="bi bi-book"></i> Statement
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No customers registered yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

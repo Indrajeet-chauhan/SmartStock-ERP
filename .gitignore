@@ -1,0 +1,24 @@
+# Sensitive Environment & Secrets
+.env
+.env.*
+
+# Python Virtual Environment
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Local Database & Instance Files
+instance/
+smartstock.db
+backups/
+
+# Excel / Export Temp Files
+*.xlsx
+*.csv
+
+# OS & Editor specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

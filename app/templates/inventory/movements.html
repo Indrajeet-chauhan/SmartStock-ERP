@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Movements - SmartStock ERP{% endblock %}
+{% block page_title %}Stock Audit & Movement Ledger{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('inventory.stock_status') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Inventory Status
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 bg-white">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 font-monospace small">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th>Ref Note</th>
+                        <th class="text-success text-end">IN (+)</th>
+                        <th class="text-danger text-end">OUT (-)</th>
+                        <th class="text-primary text-end">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mov, prod, wh in movements %}
+                    <tr>
+                        <td>{{ mov.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td class="font-sans-serif"><strong>{{ prod.name }}</strong> ({{ prod.sku }})</td>
+                        <td><span class="badge bg-dark">{{ mov.movement_type }}</span></td>
+                        <td>{{ mov.reference_id or '-' }}</td>
+                        <td class="text-success text-end fw-bold">{% if mov.qty_in > 0 %}+{{ "%.2f"|format(mov.qty_in) }}{% else %}-{% endif %}</td>
+                        <td class="text-danger text-end fw-bold">{% if mov.qty_out > 0 %}-{{ "%.2f"|format(mov.qty_out) }}{% else %}-{% endif %}</td>
+                        <td class="text-primary text-end fw-bold">{{ "%.2f"|format(mov.balance_qty) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No stock movement logs recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

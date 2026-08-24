@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Categories - SmartStock ERP{% endblock %}
+{% block page_title %}Category Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add Category Form -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <h5 class="fw-bold mb-3">Add Category</h5>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label fw-semibold") }}
+                    {{ form.name(class="form-control", placeholder="e.g. Hardware, Electrical") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.parent_id.label(class="form-label fw-semibold") }}
+                    {{ form.parent_id(class="form-select") }}
+                </div>
+                {{ form.submit(class="btn btn-primary w-100 py-2") }}
+            </form>
+        </div>
+    </div>
+
+    <!-- Category List -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-dark text-white fw-semibold">Existing Categories</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for cat in categories %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cat.name }}</strong>
+                            {% if cat.parent %}
+                                <span class="text-muted small ms-2">(Parent: {{ cat.parent.name }})</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ cat.products|length }} products</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center text-muted py-4">No categories created yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers - SmartStock ERP{% endblock %}
+{% block page_title %}Supplier Directory{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <h5 class="fw-bold mb-3">Add Supplier</h5>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Company Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g. Acme Steels Ltd">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Contact Person</label>
+                    <input type="text" name="contact_person" class="form-control" placeholder="e.g. Rajesh Sharma">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Phone</label>
+                    <input type="text" name="phone" class="form-control" placeholder="e.g. 9876543210">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="supplier@email.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Address</label>
+                    <textarea name="address" class="form-control" rows="2" placeholder="Full address"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Save Supplier</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-dark text-white fw-semibold">Existing Suppliers</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Company</th>
+                                <th>Contact</th>
+                                <th>Phone</th>
+                                <th>Orders</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sup in suppliers %}
+                            <tr>
+                                <td><strong>{{ sup.name }}</strong>{% if sup.address %}<br><small class="text-muted">{{ sup.address }}</small>{% endif %}</td>
+                                {{ sup.contact_person or '-' }}
+                                <td>{{ sup.contact_person or '-' }}</td>
+                                <td>{{ sup.phone or '-' }}</td>
+                                <td><span class="badge bg-primary rounded-pill">{{ sup.purchases|length }} POs</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No suppliers added yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}POS Billing - SmartStock ERP{% endblock %}
+{% block page_title %}Point of Sale (POS) Billing{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Left: Product Selector -->
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0 bg-white p-3 mb-3">
+            <h6 class="fw-bold mb-2">Select Products</h6>
+            <select class="form-select" id="product_selector" onchange="addToCart(this.value)">
+                <option value="">-- Choose Product to Add to Bill --</option>
+                {% for p in products %}
+                <option value="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.retail_price }}" data-sku="{{ p.sku }}" data-gst="{{ p.gst_rate }}">
+                    {{ p.name }} ({{ p.sku }}) - ₹{{ "%.2f"|format(p.retail_price) }} [GST {{ p.gst_rate }}%]
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="card shadow-sm border-0 bg-white p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="cart_table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th width="120">Qty</th>
+                            <th>Rate (₹)</th>
+                            <th>GST</th>
+                            <th>Total (₹)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart_body">
+                        <tr><td colspan="6" class="text-center py-4 text-muted" id="empty_cart_msg">Cart is empty. Select products above.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Checkout & Customer Info -->
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0 bg-white p-4">
+            <h5 class="fw-bold border-bottom pb-2 mb-3">Customer & Payment</h5>
+            
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Customer Name</label>
+                <input type="text" id="cust_name" class="form-control form-control-sm" placeholder="Walk-in Customer" value="Walk-in Customer">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Customer Phone</label>
+                <input type="text" id="cust_phone" class="form-control form-control-sm" placeholder="e.g. 9876543210">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Payment Mode</label>
+                <select id="pay_mode" class="form-select form-select-sm">
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI / QR Code</option>
+                    <option value="CARD">Debit / Credit Card</option>
+                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                </select>
+            </div>
+
+            <hr>
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Subtotal:</span>
+                <span class="fw-semibold" id="disp_subtotal">₹0.00</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Total GST:</span>
+                <span class="fw-semibold" id="disp_gst">₹0.00</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Discount (₹):</span>
+                <input type="number" id="discount_val" class="form-control form-control-sm text-end" style="width: 100px;" value="0" min="0" oninput="renderCart()">
+            </div>
+            <div class="d-flex justify-content-between border-top pt-2 mb-4">
+                <h5 class="fw-bold">Grand Total:</h5>
+                <h4 class="fw-bold text-success" id="disp_grand_total">₹0.00</h4>
+            </div>
+
+            <button type="button" onclick="submitPOS()" class="btn btn-success w-100 py-2 fw-bold fs-5">
+                <i class="bi bi-check-circle me-1"></i> Complete & Print Bill
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(prodId) {
+    if(!prodId) return;
+    const select = document.getElementById('product_selector');
+    const opt = select.options[select.selectedIndex];
+    
+    const existing = cart.find(i => i.id == prodId);
+    if(existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({
+            id: prodId,
+            name: opt.getAttribute('data-name'),
+            sku: opt.getAttribute('data-sku'),
+            price: parseFloat(opt.getAttribute('data-price')),
+            gst_rate: parseFloat(opt.getAttribute('data-gst')),
+            qty: 1
+        });
+    }
+    select.value = '';
+    renderCart();
+}
+
+function updateQty(id, delta) {
+    const item = cart.find(i => i.id == id);
+    if(item) {
+        item.qty += delta;
+        if(item.qty <= 0) cart = cart.filter(i => i.id != id);
+        renderCart();
+    }
+}
+
+function removeFromCart(id) {
+    cart = cart.filter(i => i.id != id);
+    renderCart();
+}
+
+function renderCart() {
+    const tbody = document.getElementById('cart_body');
+    if(cart.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Cart is empty. Select products above.</td></tr>';
+        document.getElementById('disp_subtotal').innerText = '₹0.00';
+        document.getElementById('disp_gst').innerText = '₹0.00';
+        document.getElementById('disp_grand_total').innerText = '₹0.00';
+        return;
+    }
+
+    let subtotal = 0, totalGst = 0;
+    tbody.innerHTML = '';
+
+    cart.forEach(item => {
+        const lineSub = item.qty * item.price;
+        const lineGst = (lineSub * item.gst_rate) / 100.0;
+        const lineTot = lineSub + lineGst;
+        subtotal += lineSub;
+        totalGst += lineGst;
+
+        tbody.innerHTML += `
+            <tr>
+                <td><strong>${item.name}</strong><br><small class="text-muted">${item.sku}</small></td>
+                <td>
+                    <div class="input-group input-group-sm">
+                        <button class="btn btn-outline-secondary" onclick="updateQty('${item.id}', -1)">-</button>
+                        <span class="input-group-text fw-bold">${item.qty}</span>
+                        <button class="btn btn-outline-secondary" onclick="updateQty('${item.id}', 1)">+</button>
+                    </div>
+                </td>
+                <td>₹${item.price.toFixed(2)}</td>
+                <td>${item.gst_rate}%</td>
+                <td class="fw-bold">₹${lineTot.toFixed(2)}</td>
+                <td><button class="btn btn-sm text-danger" onclick="removeFromCart('${item.id}')"><i class="bi bi-trash"></i></button></td>
+            </tr>
+        `;
+    });
+
+    const disc = parseFloat(document.getElementById('discount_val').value) || 0;
+    const grand = Math.max(0, (subtotal + totalGst) - disc);
+
+    document.getElementById('disp_subtotal').innerText = `₹${subtotal.toFixed(2)}`;
+    document.getElementById('disp_gst').innerText = `₹${totalGst.toFixed(2)}`;
+    document.getElementById('disp_grand_total').innerText = `₹${grand.toFixed(2)}`;
+}
+
+async function submitPOS() {
+    if(cart.length === 0) {
+        alert('Please add at least 1 item to cart!');
+        return;
+    }
+
+    const payload = {
+        customer_name: document.getElementById('cust_name').value,
+        customer_phone: document.getElementById('cust_phone').value,
+        payment_mode: document.getElementById('pay_mode').value,
+        discount: parseFloat(document.getElementById('discount_val').value) || 0,
+        items: cart.map(i => ({ product_id: i.id, quantity: i.qty, unit_price: i.price }))
+    };
+
+    const res = await fetch("{{ url_for('sales.pos') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    const out = await res.json();
+    if(out.success) {
+        window.location.href = `/sales/invoice/${out.invoice_id}`;
+    } else {
+        alert(out.message || 'Error creating invoice');
+    }
+}
+</script>
+{% block scripts %}
+<script>
+let barcodeBuffer = '';
+let lastKeyTime = Date.now();
+
+// Listen for hardware USB/Bluetooth barcode scanner inputs
+window.addEventListener('keydown', (e) => {
+    // Ignore input if the user is typing inside text inputs like customer name/phone
+    if (e.target.tagName === 'INPUT' && e.target.type === 'text' && !e.target.classList.contains('barcode-input')) {
+        return;
+    }
+
+    const currentTime = Date.now();
+    // Hardware scanners output characters with very short delay (<50ms)
+    if (currentTime - lastKeyTime > 50) {
+        barcodeBuffer = '';
+    }
+    lastKeyTime = currentTime;
+
+    if (e.key === 'Enter' && barcodeBuffer.length > 2) {
+        e.preventDefault();
+        fetchProductByBarcode(barcodeBuffer.trim());
+        barcodeBuffer = '';
+    } else if (e.key.length === 1) {
+        barcodeBuffer += e.key;
+    }
+});
+
+function fetchProductByBarcode(barcode) {
+    fetch(`/sales/api/product-by-barcode/${encodeURIComponent(barcode)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Automatically add or select the item in your POS cart table
+                console.log("Scanned Product:", data);
+                if (typeof addProductToCart === "function") {
+                    addProductToCart(data);
+                } else {
+                    alert(`Scanned: ${data.name} (₹${data.retail_price})`);
+                }
+            } else {
+                alert(`Barcode "${barcode}" not found in catalog.`);
+            }
+        })
+        .catch(err => console.error("Barcode scan error:", err));
+}
+</script>
+{% endblock %}
+{% endblock %}

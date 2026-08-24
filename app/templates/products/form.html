@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SmartStock ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 bg-white p-4">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">1. Basic Information</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                {{ form.name.label(class="form-label fw-semibold") }}
+                {{ form.name(class="form-control", placeholder="e.g. Stainless Steel Door Handle") }}
+            </div>
+            <div class="col-md-3">
+                {{ form.sku.label(class="form-label fw-semibold") }}
+                {{ form.sku(class="form-control") }}
+            </div>
+            <div class="col-md-3">
+                {{ form.category_id.label(class="form-label fw-semibold") }}
+                {{ form.category_id(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.barcode.label(class="form-label fw-semibold") }}
+                {{ form.barcode(class="form-control", placeholder="e.g. 890123456789") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.hsn_code.label(class="form-label fw-semibold") }}
+                {{ form.hsn_code(class="form-control", placeholder="e.g. 8302") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.unit.label(class="form-label fw-semibold") }}
+                {{ form.unit(class="form-select") }}
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">2. Pricing & GST</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                {{ form.purchase_price.label(class="form-label fw-semibold") }}
+                {{ form.purchase_price(class="form-control") }}
+            </div>
+            <div class="col-md-3">
+                {{ form.wholesale_price.label(class="form-label fw-semibold") }}
+                {{ form.wholesale_price(class="form-control") }}
+            </div>
+            <div class="col-md-3">
+                {{ form.retail_price.label(class="form-label fw-semibold") }}
+                {{ form.retail_price(class="form-control") }}
+            </div>
+            <div class="col-md-3">
+                {{ form.gst_rate.label(class="form-label fw-semibold") }}
+                {{ form.gst_rate(class="form-select") }}
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">3. Inventory Thresholds</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                {{ form.min_stock_level.label(class="form-label fw-semibold") }}
+                {{ form.min_stock_level(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+                {{ form.reorder_quantity.label(class="form-label fw-semibold") }}
+                {{ form.reorder_quantity(class="form-control") }}
+            </div>
+            <div class="col-md-4 d-flex align-items-center mt-4">
+                <div class="form-check">
+                    {{ form.is_active(class="form-check-input") }}
+                    {{ form.is_active.label(class="form-check-label fw-semibold") }}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary px-4 py-2 fw-semibold") }}
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-outline-secondary px-4 py-2">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

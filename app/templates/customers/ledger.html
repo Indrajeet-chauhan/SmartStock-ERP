@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Statement - {{ customer.name }}{% endblock %}
+{% block page_title %}Customer Statement: {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('customers.list_customers') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Directory</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white p-3 border-start border-danger border-4">
+            <span class="text-muted small fw-semibold">CURRENT DUE AMOUNT (UDHAR)</span>
+            <h2 class="fw-bold my-1 text-danger">₹{{ "%.2f"|format(customer.current_balance) }}</h2>
+            <span class="text-muted small">Credit Limit: ₹{{ "%.2f"|format(customer.credit_limit) }} | Phone: {{ customer.phone }}</span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white p-3">
+            <h6 class="fw-bold mb-2">Record Repayment / Payment Received</h6>
+            <form action="{{ url_for('customers.collect_payment', id=customer.id) }}" method="POST" class="d-flex gap-2">
+                <input type="number" step="0.01" name="amount" class="form-control form-control-sm" placeholder="Amount (₹)" required>
+                <select name="payment_mode" class="form-select form-select-sm" style="max-width: 120px;">
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="BANK">Bank</option>
+                </select>
+                <input type="text" name="note" class="form-control form-control-sm" placeholder="Note (e.g. GooglePay ref)">
+                <button type="submit" class="btn btn-success btn-sm px-3 fw-semibold text-nowrap">Receive Payment</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Invoice History -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-dark text-white fw-semibold small">Billed Invoices</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Mode</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sales %}
+                        <tr>
+                            <td><a href="{{ url_for('sales.invoice', id=s.id) }}" class="font-monospace text-decoration-none fw-bold">{{ s.invoice_no }}</a></td>
+                            <td>{{ s.created_at.strftime('%d-%b-%Y') }}</td>
+                            <td><span class="badge bg-secondary">{{ s.payment_mode }}</span></td>
+                            <td class="text-end fw-bold">₹{{ "%.2f"|format(s.grand_total) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted small">No invoices billed to this phone number.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Received -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-header bg-secondary text-white fw-semibold small">Payment / Repayment History</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Mode</th>
+                            <th>Note</th>
+                            <th class="text-end text-success">Received (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>{{ p.created_at.strftime('%d-%b-%Y %H:%M') }}</td>
+                            <td><span class="badge bg-success">{{ p.payment_mode }}</span></td>
+                            <td>{{ p.note or '-' }}</td>
+                            <td class="text-end fw-bold text-success">₹{{ "%.2f"|format(p.amount) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted small">No repayments recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
